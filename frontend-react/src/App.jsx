@@ -1,25 +1,44 @@
+import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
-import ProductCard from "./components/ProductCard.jsx";
-import { useProducts } from "./hooks/useProducts.js";
+import CartPage from "./pages/CartPage.jsx";
+import { CartProvider, useCart } from "./context/CartContext.jsx";
+import { CatalogProvider, CatalogPage, FavoritesPage, ProductPage, SavioAssistant } from "./features/catalog";
+
+// Ссылки каталога работают как SPA-переходы (без перезагрузки страницы)
+const RouterLink = ({ href, ...props }) => <Link to={href} {...props} />;
+const ProductRoute = () => <ProductPage productId={useParams().id} />;
+
+function Shell() {
+  const cart = useCart();
+  return (
+    // Каталог получает общую корзину и SPA-ссылки; избранное — встроенное (localStorage)
+    <CatalogProvider cart={{ addToCart: cart.add }} linkComponent={RouterLink}>
+      <div className="flex min-h-screen flex-col">
+        <Header />
+        <main className="container-page flex-1 py-8">
+          <Routes>
+            <Route path="/" element={<Navigate to="/catalog" replace />} />
+            <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/product/:id" element={<ProductRoute />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="*" element={<Navigate to="/catalog" replace />} />
+          </Routes>
+        </main>
+        <Footer />
+        <SavioAssistant />
+      </div>
+    </CatalogProvider>
+  );
+}
 
 export default function App() {
-  const { products, loading, error } = useProducts();
-
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="container-page flex-1 py-8">
-        <h1 className="text-3xl font-bold">Каталог</h1>
-        {loading && <p className="mt-6 text-zinc-500">Загрузка…</p>}
-        {error && <p className="mt-6 text-red-600">{error}</p>}
-        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <BrowserRouter>
+      <CartProvider>
+        <Shell />
+      </CartProvider>
+    </BrowserRouter>
   );
 }
