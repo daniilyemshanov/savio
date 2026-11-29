@@ -1,12 +1,12 @@
 import { SORT_OPTIONS } from "../filters.js";
 
 const field =
-  "w-full rounded-lg border border-white/10 bg-[#141416] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#D9A64E] focus:ring-2 focus:ring-[#D9A64E]/20";
+  "w-full rounded-lg border border-white/10 bg-[#141416] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#c9a876] focus:ring-2 focus:ring-[#c9a876]/20";
 
 function Toggle({ checked, onChange, children }) {
   return (
     <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-zinc-300">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#D9A64E]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#c9a876]" />
       {children}
     </label>
   );
@@ -16,8 +16,8 @@ function Toggle({ checked, onChange, children }) {
 export default function CatalogToolbar({ filters, setFilters, categories, total, shown, onReset }) {
   const set = (patch) => setFilters((f) => ({ ...f, ...patch }));
   const chip = (active) =>
-    `whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A64E] ${
-      active ? "border-[#D9A64E] bg-[#D9A64E] font-semibold text-black" : "border-white/15 text-zinc-300 hover:border-[#D9A64E] hover:text-white"
+    `whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a876] ${
+      active ? "border-[#c9a876] btn-gold font-semibold text-black" : "border-white/15 text-zinc-300 hover:border-[#c9a876] hover:text-white"
     }`;
 
   return (
@@ -65,7 +65,7 @@ export default function CatalogToolbar({ filters, setFilters, categories, total,
         </div>
         <Toggle checked={filters.inStockOnly} onChange={(v) => set({ inStockOnly: v })}>В наличии</Toggle>
         <Toggle checked={filters.onSale} onChange={(v) => set({ onSale: v })}>Со скидкой</Toggle>
-        <button type="button" onClick={onReset} className="text-sm text-zinc-400 underline-offset-4 hover:text-[#D9A64E] hover:underline">
+        <button type="button" onClick={onReset} className="text-sm text-zinc-400 underline-offset-4 hover:text-[#c9a876] hover:underline">
           Сбросить
         </button>
         <span className="ml-auto text-sm text-zinc-500" aria-live="polite">Найдено: {shown}</span>

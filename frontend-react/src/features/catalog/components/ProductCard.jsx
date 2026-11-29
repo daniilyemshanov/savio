@@ -9,7 +9,7 @@ export default function ProductCard({ product }) {
   const { Link, routes, formatPrice } = useCatalog();
   const href = routes.product(product.id);
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141416] transition hover:border-[#D9A64E]/50">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141416] transition hover:border-[#c9a876]/50">
       <div className="relative">
         <Link href={href} aria-label={product.title}>
           <img
@@ -25,7 +25,7 @@ export default function ProductCard({ product }) {
         </Link>
         <FavoriteButton productId={product.id} className="absolute right-3 top-3" />
         {product.discount > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-[#D9A64E] px-2.5 py-1 text-xs font-bold text-black">−{product.discount}%</span>
+          <span className="absolute left-3 top-3 rounded-full btn-gold px-2.5 py-1 text-xs font-bold text-black">−{product.discount}%</span>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -33,7 +33,7 @@ export default function ProductCard({ product }) {
           <span className="text-xs uppercase tracking-wider text-zinc-500">{product.category}</span>
           <StarRating rating={product.rating} />
         </div>
-        <Link href={href} className="line-clamp-2 font-medium leading-snug text-white hover:text-[#D9A64E]">
+        <Link href={href} className="line-clamp-2 font-medium leading-snug text-white hover:text-[#c9a876]">
           {product.title}
         </Link>
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">

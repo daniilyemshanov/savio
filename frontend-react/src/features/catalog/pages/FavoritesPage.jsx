@@ -12,7 +12,7 @@ export default function FavoritesPage() {
   }, [products, favorites.ids]);
 
   return (
-    <section className="rounded-2xl bg-[#0b0b0c] p-4 text-white sm:p-6">
+    <section className="text-white">
       <h1 className="font-display text-3xl font-bold tracking-tight">Избранное</h1>
       <p className="mt-1 text-sm text-zinc-400">{items.length ? `Товаров: ${items.length}` : "Сохраняйте понравившееся, чтобы вернуться позже."}</p>
       <div className="mt-6">
@@ -21,7 +21,7 @@ export default function FavoritesPage() {
           <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
             <p className="text-lg font-medium">Пока пусто</p>
             <p className="mt-1 text-sm text-zinc-400">Нажмите ♡ на карточке товара, чтобы добавить его сюда.</p>
-            <Link href={routes.catalog} className="mt-4 inline-block rounded-lg bg-[#D9A64E] px-4 py-2 text-sm font-semibold text-black hover:bg-[#e6b865]">
+            <Link href={routes.catalog} className="mt-4 inline-block rounded-full btn-gold px-4 py-2 text-sm font-semibold text-black hover:brightness-110">
               Перейти в каталог
             </Link>
           </div>

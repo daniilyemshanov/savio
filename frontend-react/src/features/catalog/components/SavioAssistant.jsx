@@ -18,8 +18,8 @@ function MiniCard({ product }) {
         <img src={product.image} alt="" className="h-16 w-16 rounded-lg bg-[#1b1b1e] object-cover" />
       </Link>
       <div className="min-w-0 flex-1">
-        <Link href={routes.product(product.id)} className="line-clamp-1 text-sm font-medium text-white hover:text-[#D9A64E]">{product.title}</Link>
-        <p className="text-sm font-bold text-[#D9A64E]">{formatPrice(product.price)}</p>
+        <Link href={routes.product(product.id)} className="line-clamp-1 text-sm font-medium text-white hover:text-[#c9a876]">{product.title}</Link>
+        <p className="text-sm font-bold text-[#c9a876]">{formatPrice(product.price)}</p>
         <div className="mt-1 flex items-center gap-2">
           <AddToCartButton product={product} className="!px-3 !py-1 !text-xs" />
           <FavoriteButton productId={product.id} className="!h-7 !w-7" />
@@ -62,10 +62,10 @@ export default function SavioAssistant() {
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       {open && (
-        <div role="dialog" aria-label="Помощник SAVIO" className="flex h-[min(34rem,calc(100vh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[#D9A64E]/30 bg-[#0b0b0c] text-white shadow-2xl shadow-black/60">
+        <div role="dialog" aria-label="Помощник SAVIO" className="flex h-[min(34rem,calc(100vh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[#c9a876]/30 bg-[#0b0b0c] text-white shadow-2xl shadow-black/60">
           <div className="flex items-center justify-between border-b border-white/10 bg-[#141416] px-4 py-3">
             <div>
-              <p className="font-display font-bold tracking-wide text-[#D9A64E]">SAVIO AI</p>
+              <p className="font-display font-bold tracking-wide text-[#c9a876]">SAVIO AI</p>
               <p className="text-xs text-zinc-500">Подбор товаров по вашему запросу</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Закрыть помощника" className="h-8 w-8 rounded-full text-zinc-400 hover:bg-white/10 hover:text-white">✕</button>
@@ -74,14 +74,14 @@ export default function SavioAssistant() {
           <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             {messages.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-2"}>
-                <div className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.role === "user" ? "bg-[#D9A64E] text-black" : "bg-[#1b1b1e] text-zinc-100"}`}>{m.text}</div>
+                <div className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.role === "user" ? "btn-gold text-black" : "bg-[#1b1b1e] text-zinc-100"}`}>{m.text}</div>
                 {m.results?.length > 0 && (
                   <div className="w-full space-y-2">{m.results.map((p) => <MiniCard key={p.id} product={p} />)}</div>
                 )}
                 {m.suggestions?.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {m.suggestions.map((s) => (
-                      <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-white/15 px-3 py-1 text-xs text-zinc-300 hover:border-[#D9A64E] hover:text-[#D9A64E]">{s}</button>
+                      <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-white/15 px-3 py-1 text-xs text-zinc-300 hover:border-[#c9a876] hover:text-[#c9a876]">{s}</button>
                     ))}
                   </div>
                 )}
@@ -91,7 +91,7 @@ export default function SavioAssistant() {
             {messages.length === 1 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {ASSISTANT_EXAMPLES.map((s) => (
-                  <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-white/15 px-3 py-1 text-xs text-zinc-300 hover:border-[#D9A64E] hover:text-[#D9A64E]">{s}</button>
+                  <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-white/15 px-3 py-1 text-xs text-zinc-300 hover:border-[#c9a876] hover:text-[#c9a876]">{s}</button>
                 ))}
               </div>
             )}
@@ -105,9 +105,9 @@ export default function SavioAssistant() {
               onKeyDown={(e) => e.key === "Enter" && send(input)}
               placeholder="Что вы ищете?"
               aria-label="Сообщение помощнику"
-              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#141416] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#D9A64E]"
+              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#141416] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#c9a876]"
             />
-            <button type="button" onClick={() => send(input)} disabled={!input.trim() || thinking} className="rounded-lg bg-[#D9A64E] px-4 text-sm font-semibold text-black hover:bg-[#e6b865] disabled:opacity-40">→</button>
+            <button type="button" onClick={() => send(input)} disabled={!input.trim() || thinking} className="rounded-full btn-gold px-4 text-sm font-semibold text-black hover:brightness-110 disabled:opacity-40">→</button>
           </div>
         </div>
       )}
@@ -117,7 +117,7 @@ export default function SavioAssistant() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Скрыть помощника" : "Открыть помощника SAVIO AI"}
-        className="flex h-14 items-center gap-2 rounded-full border border-[#D9A64E]/60 bg-[#0b0b0c] px-5 font-semibold text-[#D9A64E] shadow-lg shadow-black/50 transition hover:bg-[#D9A64E] hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A64E] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        className="flex h-14 items-center gap-2 rounded-full border border-[#c9a876]/60 bg-[#0b0b0c] px-5 font-semibold text-[#c9a876] shadow-lg shadow-black/50 transition hover:bg-[#c9a876] hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a876] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
       >
         <span aria-hidden="true">✦</span> AI
       </button>

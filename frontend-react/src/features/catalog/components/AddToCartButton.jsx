@@ -22,8 +22,8 @@ export default function AddToCartButton({ product, qty = 1, className = "", size
         clearTimeout(timer.current);
         timer.current = setTimeout(() => setDone(false), 1600);
       }}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A64E] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 ${pad} ${
-        done ? "bg-emerald-500 text-black" : "bg-[#D9A64E] text-black hover:bg-[#e6b865]"
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a876] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 ${pad} ${
+        done ? "bg-emerald-500 text-black" : "btn-gold text-black hover:brightness-110"
       } ${className}`}
     >
       {disabled ? "Нет в наличии" : done ? "Добавлено ✓" : "В корзину"}

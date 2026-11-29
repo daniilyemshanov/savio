@@ -23,7 +23,7 @@ export default function CatalogPage({ title = "Каталог" }) {
   const visible = useMemo(() => sortProducts(filterProducts(products, filters), filters.sort), [products, filters]);
 
   return (
-    <section className="rounded-2xl bg-[#0b0b0c] p-4 text-white sm:p-6">
+    <section className="text-white">
       <header className="mb-6">
         <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
         <p className="mt-1 text-sm text-zinc-400">Найдите нужное: поиск, категории, цена и сортировка.</p>
@@ -44,7 +44,7 @@ export default function CatalogPage({ title = "Каталог" }) {
           <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
             <p className="text-lg font-medium">Ничего не найдено</p>
             <p className="mt-1 text-sm text-zinc-400">Измените запрос или сбросьте фильтры.</p>
-            <button type="button" onClick={() => setFilters(DEFAULT_FILTERS)} className="mt-4 rounded-lg bg-[#D9A64E] px-4 py-2 text-sm font-semibold text-black hover:bg-[#e6b865]">
+            <button type="button" onClick={() => setFilters(DEFAULT_FILTERS)} className="mt-4 rounded-full btn-gold px-4 py-2 text-sm font-semibold text-black hover:brightness-110">
               Сбросить фильтры
             </button>
           </div>

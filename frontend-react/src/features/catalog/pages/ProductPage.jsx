@@ -26,7 +26,7 @@ export default function ProductPage({ productId }) {
     [products, product]
   );
 
-  const shell = "rounded-2xl bg-[#0b0b0c] p-4 text-white sm:p-6";
+  const shell = "text-white";
   if (loading) return <section className={shell} aria-busy="true"><div className="h-96 animate-pulse rounded-2xl bg-[#141416]" /></section>;
   if (error) return <section className={shell}><p role="alert" className="text-red-300">{error}</p></section>;
   if (!product) {
@@ -34,7 +34,7 @@ export default function ProductPage({ productId }) {
       <section className={`${shell} text-center`}>
         <h1 className="font-display text-2xl font-bold">Товар не найден</h1>
         <p className="mt-2 text-zinc-400">Возможно, он был удалён или ссылка неверна.</p>
-        <Link href={routes.catalog} className="mt-5 inline-block rounded-lg bg-[#D9A64E] px-5 py-2.5 font-semibold text-black hover:bg-[#e6b865]">
+        <Link href={routes.catalog} className="mt-5 inline-block rounded-full btn-gold px-5 py-2.5 font-semibold text-black hover:brightness-110">
           Вернуться в каталог
         </Link>
       </section>
@@ -53,7 +53,7 @@ export default function ProductPage({ productId }) {
   return (
     <section className={shell}>
       <nav aria-label="Навигация" className="mb-5 text-sm text-zinc-500">
-        <Link href={routes.catalog} className="hover:text-[#D9A64E]">Каталог</Link>
+        <Link href={routes.catalog} className="hover:text-[#c9a876]">Каталог</Link>
         <span className="mx-2">/</span>
         <span>{product.category}</span>
       </nav>
@@ -73,7 +73,7 @@ export default function ProductPage({ productId }) {
 
         <div className="flex flex-col gap-5">
           <div>
-            <p className="text-xs uppercase tracking-wider text-[#D9A64E]">{product.category}</p>
+            <p className="text-xs uppercase tracking-wider text-[#c9a876]">{product.category}</p>
             <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{product.title}</h1>
             <StarRating rating={product.rating} reviews={product.reviews} className="mt-2" />
           </div>
@@ -83,7 +83,7 @@ export default function ProductPage({ productId }) {
             {product.oldPrice && (
               <>
                 <span className="text-lg text-zinc-500 line-through">{formatPrice(product.oldPrice)}</span>
-                <span className="rounded-full bg-[#D9A64E] px-2.5 py-1 text-xs font-bold text-black">−{product.discount}%</span>
+                <span className="rounded-full btn-gold px-2.5 py-1 text-xs font-bold text-black">−{product.discount}%</span>
               </>
             )}
           </div>
@@ -92,9 +92,9 @@ export default function ProductPage({ productId }) {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center rounded-lg border border-white/15">
-              <button type="button" aria-label="Уменьшить количество" onClick={() => setQty((q) => Math.max(1, q - 1))} className="h-11 w-11 text-lg hover:text-[#D9A64E]">−</button>
+              <button type="button" aria-label="Уменьшить количество" onClick={() => setQty((q) => Math.max(1, q - 1))} className="h-11 w-11 text-lg hover:text-[#c9a876]">−</button>
               <span className="w-8 text-center font-medium" aria-live="polite">{qty}</span>
-              <button type="button" aria-label="Увеличить количество" onClick={() => setQty((q) => Math.min(99, q + 1))} className="h-11 w-11 text-lg hover:text-[#D9A64E]">+</button>
+              <button type="button" aria-label="Увеличить количество" onClick={() => setQty((q) => Math.min(99, q + 1))} className="h-11 w-11 text-lg hover:text-[#c9a876]">+</button>
             </div>
             <AddToCartButton product={product} qty={qty} size="lg" className="min-w-44 flex-1 sm:flex-none" />
             <FavoriteButton productId={product.id} withLabel className="h-11" />
@@ -103,7 +103,7 @@ export default function ProductPage({ productId }) {
           <div className="rounded-2xl border border-white/10 bg-[#141416] p-4">
             <p className="text-xs uppercase tracking-wider text-zinc-500">Продавец</p>
             <div className="mt-2 flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D9A64E]/50 bg-[#D9A64E]/10 font-bold text-[#D9A64E]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a876]/50 bg-[#c9a876]/10 font-bold text-[#c9a876]">
                 {s.name.slice(0, 1).toUpperCase()}
               </span>
               <div>

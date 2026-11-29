@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
+import HomePage from "./pages/HomePage.jsx";
 import CartPage from "./pages/CartPage.jsx";
 import { CartProvider, useCart } from "./context/CartContext.jsx";
 import { CatalogProvider, CatalogPage, FavoritesPage, ProductPage, SavioAssistant } from "./features/catalog";
@@ -18,7 +19,7 @@ function Shell() {
         <Header />
         <main className="container-page flex-1 py-8">
           <Routes>
-            <Route path="/" element={<Navigate to="/catalog" replace />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/product/:id" element={<ProductRoute />} />
             <Route path="/favorites" element={<FavoritesPage />} />
