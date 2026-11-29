@@ -1,0 +1,93 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Беспроводные наушники",
+      "category": "Электроника",
+      "price": 349000,
+      "oldPrice": 429000,
+      "rating": 4.7,
+      "inStock": true,
+      "image": "assets/images/product-1.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    },
+    {
+      "id": 2,
+      "title": "Портативный аккумулятор 10 000 мА·ч",
+      "category": "Электроника",
+      "price": 219000,
+      "oldPrice": null,
+      "rating": 4.5,
+      "inStock": true,
+      "image": "assets/images/product-2.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    },
+    {
+      "id": 3,
+      "title": "Городской рюкзак",
+      "category": "Аксессуары",
+      "price": 285000,
+      "oldPrice": 320000,
+      "rating": 4.8,
+      "inStock": true,
+      "image": "assets/images/product-3.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    },
+    {
+      "id": 4,
+      "title": "Бутылка для воды 750 мл",
+      "category": "Аксессуары",
+      "price": 89000,
+      "oldPrice": null,
+      "rating": 4.3,
+      "inStock": false,
+      "image": "assets/images/product-4.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    },
+    {
+      "id": 5,
+      "title": "Базовая футболка",
+      "category": "Одежда",
+      "price": 119000,
+      "oldPrice": 149000,
+      "rating": 4.6,
+      "inStock": true,
+      "image": "assets/images/product-5.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    },
+    {
+      "id": 6,
+      "title": "Худи оверсайз",
+      "category": "Одежда",
+      "price": 259000,
+      "oldPrice": null,
+      "rating": 4.9,
+      "inStock": true,
+      "image": "assets/images/product-6.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    },
+    {
+      "id": 7,
+      "title": "Керамическая кружка",
+      "category": "Дом",
+      "price": 65000,
+      "oldPrice": 79000,
+      "rating": 4.4,
+      "inStock": true,
+      "image": "assets/images/product-7.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    },
+    {
+      "id": 8,
+      "title": "Настольная лампа",
+      "category": "Дом",
+      "price": 179000,
+      "oldPrice": null,
+      "rating": 4.2,
+      "inStock": true,
+      "image": "assets/images/product-8.svg",
+      "description": "Тестовый товар. Замените название, цену, фото и описание на свои."
+    }
+  ],
+  "orders": []
+}

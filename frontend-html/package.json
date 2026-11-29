@@ -1,0 +1,14 @@
+{
+  "name": "savio-frontend-html",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Фронтенд SAVIO: HTML + Tailwind CSS + JavaScript",
+  "scripts": {
+    "dev": "tailwindcss -i ./src/input.css -o ./css/style.css --watch",
+    "build": "tailwindcss -i ./src/input.css -o ./css/style.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

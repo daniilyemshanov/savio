@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <!-- Шрифты: Inter (текст) и Manrope (заголовки), с кириллицей -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Собранный Tailwind (исходник: src/input.css) -->
+  <link rel="stylesheet" href="css/style.css" />
+  <title>SAVIO</title>
+</head>
+<body class="flex min-h-screen flex-col">
+  <header class="bg-ink">
+    <div class="container-page flex h-16 items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="assets/logo.png" alt="SAVIO" class="h-9 w-auto" />
+        <span class="font-display text-xl font-extrabold tracking-[0.25em] text-gold">SAVIO</span>
+      </a>
+      <!-- TODO: навигация, корзина -->
+    </div>
+  </header>
+
+  <main class="container-page flex-1 py-8">
+    <h1 class="text-3xl font-bold">Каталог</h1>
+
+    <!-- Сюда js/main.js выводит карточки товаров из data/products.json -->
+    <div id="grid" class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"></div>
+  </main>
+
+  <footer class="border-t border-zinc-200 py-8 text-center text-sm text-zinc-500">
+    <div class="container-page">© 2026 SAVIO</div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+/*
+  Исходник стилей Tailwind CSS v4.
+  НЕ подключайте этот файл в HTML — подключается собранный css/style.css.
+  Пересборка:  npm run dev  (следит за изменениями)  или  npm run build
+*/
+@import "tailwindcss";
+
+/* Где Tailwind ищет классы */
+@source "../*.html";
+@source "../js";
+
+/* ===== Тема: поменяйте под свой бренд ===== */
+@theme {
+  /* Шрифты подключены в <head> через Google Fonts */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", "Inter", ui-sans-serif, sans-serif;
+
+  /* Основной цвет бренда (кнопки, ссылки, акценты) */
+  --color-brand: #0a0a0c;
+  --color-brand-hover: #26221b;
+  --color-brand-soft: #f4f4f5;
+
+  /* Фирменные цвета SAVIO: тёмный фон логотипа и золото */
+  --color-ink: #0a0a0c;
+  --color-gold: #c9a876;
+  --color-gold-light: #e7cfa0;
+  --color-gold-dark: #9c7f4f;
+
+  /* Цвет скидок и бейджей */
+  --color-sale: #dc2626;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-zinc-900 antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+  }
+}
+
+/* ===== Базовые компоненты (можно менять или удалить) =====
+   Используются в HTML как обычные классы: class="btn-primary" */
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-4;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-hover;
+}
+@utility btn-outline {
+  @apply btn border border-zinc-300 bg-white hover:bg-zinc-50;
+}
+@utility input {
+  @apply w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+}
+@utility card {
+  @apply rounded-xl border border-zinc-200 bg-white;
+}
