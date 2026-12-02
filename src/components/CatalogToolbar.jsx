@@ -26,8 +26,8 @@ export default function CatalogToolbar({ filters, setFilters, categories, total,
 
   const sortLabels = {
     popular: t.catalog.sortPopular,
-    price_asc: t.catalog.sortPriceAsc,
-    price_desc: t.catalog.sortPriceDesc,
+    "price-asc": t.catalog.sortPriceAsc,
+    "price-desc": t.catalog.sortPriceDesc,
     rating: t.catalog.sortRating,
   };
 

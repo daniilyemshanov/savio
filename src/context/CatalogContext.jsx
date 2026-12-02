@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DEFAULT_ROUTES } from "../utils/catalogContract.js";
 import { formatPrice as defaultFormatPrice } from "../utils/format.js";
+import { useLanguage } from "./LanguageContext.jsx";
 import { getFavoriteIds, subscribeFavorites, toggleFavoriteId } from "../services/favoritesStore.js";
 import { useProducts } from "../hooks/useProducts.js";
 import {
@@ -79,6 +80,8 @@ export function CatalogProvider({
   formatPrice,
 }) {
   const fallbackFavorites = useDefaultFavorites();
+  const { lang } = useLanguage();
+  const localizedFormatPrice = useCallback((v) => defaultFormatPrice(v, lang), [lang]);
 
   // ----- Источник и CRUD товаров -----
   const fetched = useProducts(!products); // products.json грузим, только если список не передан пропсом
@@ -213,10 +216,10 @@ export function CatalogProvider({
       addToCart: cart?.addToCart ?? defaultAddToCart,
       Link: linkComponent ?? DefaultLink,
       routes: { ...DEFAULT_ROUTES, ...(routes || {}) },
-      formatPrice: formatPrice ?? defaultFormatPrice,
+      formatPrice: formatPrice ?? localizedFormatPrice,
     };
   }, [
-    cart, favorites, compare, fallbackFavorites, linkComponent, routes, formatPrice,
+    cart, favorites, compare, fallbackFavorites, linkComponent, routes, formatPrice, localizedFormatPrice,
     rawProducts, products, overrides, fetched.loading, fetched.error,
     addProduct, updateProduct, deleteProduct, resetCatalog,
   ]);

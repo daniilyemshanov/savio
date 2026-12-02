@@ -604,6 +604,8 @@
   --savio-card-bg: rgba(30, 32, 37, 0.8);
   --savio-card-bg-2: #1E2025;
   --savio-card-bg-3: #0F1115;
+  --savio-disabled-bg: #27272a;
+  --savio-disabled-text: #a1a1aa;
   --savio-border: rgba(200, 168, 99, 0.4);
   --savio-border-subtle: rgba(200, 168, 99, 0.22);
   --savio-text-primary: #FFFFFF;
@@ -629,6 +631,8 @@
   --savio-card-bg: #FFFFFF;
   --savio-card-bg-2: #F5F2EC;
   --savio-card-bg-3: #FAF8F5;
+  --savio-disabled-bg: #EFECE6;
+  --savio-disabled-text: #78716C;
   --savio-border: transparent;
   --savio-border-subtle: rgba(28, 25, 23, 0.08);
   --savio-text-primary: #1C1917;
@@ -658,16 +662,21 @@
 }
 
 .savio-lang-btn {
+  appearance: none;
+  -webkit-appearance: none;
   border: 0;
+  outline: none;
+  text-decoration: none;
+  line-height: 1.1;
   border-radius: 9999px;
-  padding: 4px 8px;
+  padding: 5px 9px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
   cursor: pointer;
   background: transparent;
   color: var(--savio-text-secondary);
-  transition: all 0.2s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .savio-lang-btn:hover {
@@ -967,6 +976,12 @@
   transform-origin: 0%;
   z-index: 60;
   pointer-events: none;
+}
+
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 [data-theme="dark"] body {

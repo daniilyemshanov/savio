@@ -1,5 +1,6 @@
 import { PLACEHOLDER_IMAGE } from "../utils/catalogContract.js";
 import { useCatalog } from "../context/CatalogContext.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
 import StarRating from "./StarRating.jsx";
 import FavoriteButton from "./FavoriteButton.jsx";
 import CompareButton from "./CompareButton.jsx";
@@ -10,6 +11,7 @@ import { cx } from "../utils/cx.js";
 // Карточка товара. Принимает НОРМАЛИЗОВАННЫЙ товар (см. contract.js → normalizeProduct).
 export default function ProductCard({ product }) {
   const { Link, routes, formatPrice } = useCatalog();
+  const { t } = useLanguage();
   const href = routes.product(product.id);
   const imgSrc = product.image || PLACEHOLDER_IMAGE;
 
@@ -21,6 +23,7 @@ export default function ProductCard({ product }) {
             src={imgSrc}
             alt={product.title}
             loading="lazy"
+            style={{ padding: "14px" }}
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = PLACEHOLDER_IMAGE;
@@ -39,7 +42,7 @@ export default function ProductCard({ product }) {
         )}
         {!product.inStock && (
           <span className={cx(styles, "absolute bottom-3 left-3 rounded-full border border-red-400/60 bg-red-950/85 px-2.5 py-1 text-[11px] font-semibold text-red-200 backdrop-blur")}>
-            Нет в наличии
+            {t.common.outOfStock}
           </span>
         )}
       </div>

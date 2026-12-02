@@ -18,5 +18,10 @@
 }
 .ready:hover { filter: brightness(1.1); }
 .done { background: #10b981; color: #050505; }
-.disabled { background: #27272a; color: #71717a; cursor: not-allowed; }
+.disabled {
+  background: var(--savio-disabled-bg, #27272a);
+  color: var(--savio-disabled-text, #a1a1aa);
+  border-color: var(--savio-border-subtle, transparent);
+  cursor: not-allowed;
+}
 .button:focus-visible { outline: 2px solid #c9a876; outline-offset: 2px; }

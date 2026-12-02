@@ -27,7 +27,15 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
-  const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  const toggleTheme = () => {
+    document.documentElement.setAttribute("data-theme-switching", "1");
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.removeAttribute("data-theme-switching");
+      });
+    });
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

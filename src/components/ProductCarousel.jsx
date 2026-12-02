@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProductCard from "./CatalogProductCard.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
 
 import styles from "./ProductCarousel.module.css";
 import { cx } from "../utils/cx.js";
-// Горизонтальная карусель: scroll-snap + перетаскивание мышью + стрелки + точки-индикаторы.
-// На тач-устройствах работает нативный свайп.
-export default function ProductCarousel({ products, label = "Популярные товары" }) {
+
+const CAROUSEL_I18N = {
+  ru: { label: "Популярные товары", role: "карусель", prev: "Назад", next: "Вперёд", slides: "Слайды", goTo: "Перейти к товару" },
+  uz: { label: "Ommabop mahsulotlar", role: "karusel", prev: "Orqaga", next: "Oldinga", slides: "Slaydlar", goTo: "Mahsulotga o'tish" },
+  en: { label: "Popular products", role: "carousel", prev: "Previous", next: "Next", slides: "Slides", goTo: "Go to product" },
+};
+
+export default function ProductCarousel({ products, label }) {
+  const { lang } = useLanguage();
+  const cl = CAROUSEL_I18N[lang] || CAROUSEL_I18N.ru;
   const track = useRef(null);
   const drag = useRef({ active: false, startX: 0, startLeft: 0, moved: false });
   const [index, setIndex] = useState(0);
@@ -109,9 +117,9 @@ export default function ProductCarousel({ products, label = "Популярны�
   const arrow = "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#D9A64E]/50 bg-[#0A0A0B]/85 text-[#D9A64E] shadow-lg backdrop-blur transition hover:bg-[#D9A64E] hover:text-[#0A0A0B] disabled:pointer-events-none disabled:opacity-0 sm:flex";
 
   return (
-    <div role="region" aria-roledescription="карусель" aria-label={label} className={cx(styles, "relative")}>
-      <button type="button" aria-label="Назад" disabled={edges.start} onClick={() => page(-1)} className={cx(styles, (`${arrow} -left-3 lg:-left-5`))}>‹</button>
-      <button type="button" aria-label="Вперёд" disabled={edges.end} onClick={() => page(1)} className={cx(styles, (`${arrow} -right-3 lg:-right-5`))}>›</button>
+    <div role="region" aria-roledescription={cl.role} aria-label={label || cl.label} className={cx(styles, "relative")}>
+      <button type="button" aria-label={cl.prev} disabled={edges.start} onClick={() => page(-1)} className={cx(styles, (`${arrow} -left-3 lg:-left-5`))}>‹</button>
+      <button type="button" aria-label={cl.next} disabled={edges.end} onClick={() => page(1)} className={cx(styles, (`${arrow} -right-3 lg:-right-5`))}>›</button>
 
       <ul
         ref={track}
@@ -139,12 +147,12 @@ export default function ProductCarousel({ products, label = "Популярны�
         ))}
       </ul>
 
-      <div className={cx(styles, "mt-4 flex items-center justify-center gap-2")} role="group" aria-label="Слайды">
+      <div className={cx(styles, "mt-4 flex items-center justify-center gap-2")} role="group" aria-label={cl.slides}>
         {products.map((p, i) => (
           <button
             key={p.id}
             type="button"
-            aria-label={`Перейти к товару ${i + 1}`}
+            aria-label={`${cl.goTo} ${i + 1}`}
             aria-current={i === index}
             onClick={() => goTo(i)}
             className={cx(styles, (`h-2 rounded-full transition-all duration-300 ${i === index ? "w-7 bg-[#D9A64E]" : "w-2 bg-white/20 hover:bg-white/40"}`))}
