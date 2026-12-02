@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { CONFIG } from "../config.js";
 import { useLanguage } from "../context/LanguageContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import Reveal from "./Reveal.jsx";
 
 import styles from "./Footer.module.css";
@@ -8,6 +9,7 @@ import { cx } from "../utils/cx.js";
 
 export default function Footer() {
   const { t } = useLanguage();
+  const { isAdmin } = useAuth();
 
   const COLUMNS = [
     {
@@ -33,7 +35,7 @@ export default function Footer() {
       links: [
         ["/profile", t.actions.profile],
         ["/profile#tickets", t.footer.tickets],
-        ["/admin", t.footer.adminPanel],
+        ...(isAdmin ? [["/admin", t.footer.adminPanel]] : []),
       ],
     },
   ];
