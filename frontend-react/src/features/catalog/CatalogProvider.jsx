@@ -47,6 +47,7 @@ export function CatalogProvider({
   children,
   cart,
   favorites,
+  compare,
   linkComponent,
   routes,
   products,
@@ -62,15 +63,37 @@ export function CatalogProvider({
           count: favorites.count ?? (favorites.ids ?? []).length,
         }
       : fallbackFavorites;
+    const cmp = compare
+      ? {
+          ids: compare.ids ?? [],
+          count: compare.count ?? (compare.ids ?? []).length,
+          isCompared: compare.isCompared ?? ((id) => (compare.ids ?? []).some((x) => String(x) === String(id))),
+          toggle: compare.toggle,
+          add: compare.add ?? compare.toggle,
+          addMany: compare.addMany ?? (() => {}),
+          remove: compare.remove ?? (() => {}),
+          clear: compare.clear ?? (() => {}),
+        }
+      : {
+          ids: [],
+          count: 0,
+          isCompared: () => false,
+          toggle: () => {},
+          add: () => {},
+          addMany: () => {},
+          remove: () => {},
+          clear: () => {},
+        };
     return {
       products: products ?? null,
       favorites: fav,
+      compare: cmp,
       addToCart: cart?.addToCart ?? defaultAddToCart,
       Link: linkComponent ?? DefaultLink,
       routes: { ...DEFAULT_ROUTES, ...(routes || {}) },
       formatPrice: formatPrice ?? defaultFormatPrice,
     };
-  }, [cart, favorites, fallbackFavorites, linkComponent, routes, products, formatPrice]);
+  }, [cart, favorites, compare, fallbackFavorites, linkComponent, routes, products, formatPrice]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
@@ -83,6 +106,16 @@ export function useCatalog() {
   return {
     products: null,
     favorites: fav,
+    compare: {
+      ids: [],
+      count: 0,
+      isCompared: () => false,
+      toggle: () => {},
+      add: () => {},
+      addMany: () => {},
+      remove: () => {},
+      clear: () => {},
+    },
     addToCart: defaultAddToCart,
     Link: DefaultLink,
     routes: DEFAULT_ROUTES,

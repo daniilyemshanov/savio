@@ -15,6 +15,7 @@ export const CATALOG_SETTINGS = {
 export const DEFAULT_ROUTES = {
   catalog: "/catalog",
   favorites: "/favorites",
+  compare: "/compare",
   cart: "/cart",
   product: (id) => `/product/${id}`,
 };
@@ -22,7 +23,7 @@ export const DEFAULT_ROUTES = {
 export const PLACEHOLDER_IMAGE =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#161618"/><path d="M200 120l70 40v80l-70 40-70-40v-80z" fill="none" stroke="#D9A64E" stroke-width="6" stroke-linejoin="round"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A1A1F"/><stop offset="1" stop-color="#0A0A0B"/></linearGradient></defs><rect width="400" height="400" fill="url(#bg)"/><path d="M200 110l68 39v78l-68 39-68-39v-78z" fill="none" stroke="#D9A64E" stroke-width="4" stroke-linejoin="round"/><path d="M200 138l44 25v51l-44 25-44-25v-51z" fill="none" stroke="#D9A64E" stroke-opacity="0.45" stroke-width="2.5" stroke-linejoin="round"/><text x="200" y="315" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="8" fill="#D9A64E" opacity="0.85">SAVIO</text></svg>`
   );
 
 const num = (v, fallback = 0) => {
@@ -45,8 +46,12 @@ function normalizeSpecs(raw) {
 }
 
 function normalizeImage(src) {
-  if (!src) return PLACEHOLDER_IMAGE;
-  return /^(https?:|data:|\/)/.test(src) ? src : `/${src}`;
+  if (typeof src !== "string") return PLACEHOLDER_IMAGE;
+  const trimmed = src.trim();
+  if (!trimmed || trimmed === "null" || trimmed === "undefined" || trimmed.includes("placeholder.com")) {
+    return PLACEHOLDER_IMAGE;
+  }
+  return /^(https?:|data:|\/)/.test(trimmed) ? trimmed : `/${trimmed}`;
 }
 
 /**

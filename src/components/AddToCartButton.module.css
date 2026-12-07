@@ -1,0 +1,27 @@
+ .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0a0a0b;
+  cursor: pointer;
+  transition: filter 180ms ease, background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+.medium { padding: 0.5rem 1rem; font-size: 0.875rem; }
+.large { padding: 0.75rem 1.5rem; font-size: 1rem; }
+.ready {
+  background-color: #D9A64E;
+}
+.ready:hover { filter: brightness(1.1); }
+.done { background: #10b981; color: #050505; }
+.disabled {
+  background: var(--savio-disabled-bg, #27272a);
+  color: var(--savio-disabled-text, #a1a1aa);
+  border-color: var(--savio-border-subtle, transparent);
+  cursor: not-allowed;
+}
+.button:focus-visible { outline: 2px solid #D9A64E; outline-offset: 2px; }

@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1b1e"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7cfa0"/><stop offset="1" stop-color="#9c7f4f"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A1A1F"/><stop offset="1" stop-color="#0A0A0B"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1DFAE"/><stop offset="0.5" stop-color="#D9A64E"/><stop offset="1" stop-color="#9C7F4F"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="45%"><stop offset="0" stop-color="#D9A64E" stop-opacity="0.16"/><stop offset="1" stop-color="#D9A64E" stop-opacity="0"/></radialGradient>
   </defs>
   <rect width="800" height="800" fill="url(#bg)"/>
-  <g fill="none" stroke="url(#g)" stroke-width="6" stroke-linejoin="round" opacity=".9">
-    <path d="M400 230 L545 313 V487 L400 570 L255 487 V313 Z"/>
-    <path d="M400 290 L493 343 V457 L400 510 L307 457 V343 Z" opacity=".55"/>
+  <circle cx="400" cy="360" r="280" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M335 215 Q400 255 465 215 L575 275 L540 360 L490 335 V565 H310 V335 L260 360 L225 275 Z" fill="#121215" stroke-width="8"/>
+    <path d="M350 222 Q400 248 450 222" stroke-width="4" stroke-opacity="0.55"/>
+    <path d="M400 325 L435 345 V385 L400 405 L365 385 V345 Z" stroke-width="4" stroke-opacity="0.65"/>
   </g>
-  <text x="400" y="650" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" letter-spacing="10" fill="#c9a876" opacity=".7">SAVIO</text>
+  <text x="400" y="665" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="10" fill="#D9A64E" opacity="0.75">SAVIO WEAR</text>
 </svg>

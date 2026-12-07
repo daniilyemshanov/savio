@@ -35,6 +35,7 @@ const STOP = new Set(
     "мой моя еще можно подходящий хороший хорошие хороший недорогой недорогие недорого дешевый дешевые дешево " +
     "лучший лучшие лучшая популярный популярные популярное рейтинг рейтингом скидка скидкой скидки скидку " +
     "акция акции товар товары вещь что-нибудь что-то мне-нужен нибудь тоже ли бы же это эти этот " +
+    "подарок подарка подарки подарить взять брать топ сравни сравнить сравнение против лучше или " +
     "долларов доллара доллар долл usd uzs сум сумов сумы тыс тысяч тысячи млн миллион миллиона " +
     "find show me i want need buy under below cheap best popular please a an the for with up to"
   ).split(/\s+/)
@@ -156,7 +157,22 @@ function intentOf(t) {
     cheap: /(недорог|дешев|бюджетн|подешевле|cheap)/u.test(t),
     best: /(лучш|популярн|топ|рейтинг|best|popular)/u.test(t),
     sale: /(скидк|акци|sale|discount)/u.test(t),
+    compare: /(сравни|сравнен|против|отличи|\bvs\b)/u.test(t),
   };
+}
+
+function buildCompareReply(items, fmt) {
+  if (items.length < 2) return null;
+  const [a, b] = items;
+  const cheaper = a.price <= b.price ? a : b;
+  const betterRated = (a.rating ?? 0) >= (b.rating ?? 0) ? a : b;
+  const lines = [
+    `Сравнил «${a.title}» и «${b.title}»:`,
+    `• «${a.title}»: ${fmt(a.price)}, рейтинг ${a.rating ?? "—"}★${a.discount ? `, скидка −${a.discount}%` : ""}.`,
+    `• «${b.title}»: ${fmt(b.price)}, рейтинг ${b.rating ?? "—"}★${b.discount ? `, скидка −${b.discount}%` : ""}.`,
+    `Вывод: по цене выгоднее «${cheaper.title}» (${fmt(cheaper.price)}), а по оценкам покупателей лидирует «${betterRated.title}» (${betterRated.rating ?? "—"}★).`,
+  ];
+  return lines.join("\n");
 }
 
 export function askAssistant(query, products, options = {}) {
@@ -192,10 +208,11 @@ export function askAssistant(query, products, options = {}) {
   };
 
   // Запрос ни о чём («привет», пустая строка) — подсказываем, как спрашивать
-  if (!keywords.length && price.min == null && price.max == null && !intent.sale && !intent.best && !intent.cheap) {
+  if (!keywords.length && price.min == null && price.max == null && !intent.sale && !intent.best && !intent.cheap && !intent.compare) {
     return {
       reply: "Опишите, что ищете: например, «рюкзак до 300 000 сум» или «лучшие наушники со скидкой».",
       results: [],
+      compareIds: [],
       total: 0,
       interpretation,
       suggestions: ASSISTANT_EXAMPLES,
@@ -210,6 +227,48 @@ export function askAssistant(query, products, options = {}) {
     return true;
   });
   const priceOnlyPool = pool;
+
+  // Особый режим ИИ-сравнения: «Сравни наушники и аккумулятор»
+  if (intent.compare) {
+    const comparePicked = [];
+    for (const k of keywords) {
+      let bestItem = null;
+      let bestScore = 0;
+      for (const p of pool) {
+        if (comparePicked.some((x) => x.id === p.id)) continue;
+        const tTitle = tokenize(p.title);
+        const tCat = tokenize(p.category);
+        const tSpecs = tokenize(p.specs.map((s) => `${s.label} ${s.value}`).join(" "));
+        const s =
+          (fieldHit(k.group, k.key, tTitle) ? 4 : 0) +
+          (fieldHit(k.group, k.key, tCat) ? 2 : 0) +
+          (fieldHit(k.group, k.key, tSpecs) ? 1 : 0);
+        if (s > bestScore) {
+          bestScore = s;
+          bestItem = p;
+        }
+      }
+      if (bestItem) comparePicked.push(bestItem);
+    }
+    if (comparePicked.length < 2 && pool.length >= 2) {
+      const topByPop = [...pool].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+      for (const p of topByPop) {
+        if (!comparePicked.some((x) => x.id === p.id)) comparePicked.push(p);
+        if (comparePicked.length >= 2) break;
+      }
+    }
+    if (comparePicked.length >= 2) {
+      const pair = comparePicked.slice(0, 2);
+      return {
+        reply: buildCompareReply(pair, fmt),
+        results: pair,
+        compareIds: pair.map((p) => p.id),
+        total: pair.length,
+        interpretation,
+        suggestions: [],
+      };
+    }
+  }
 
   // 2. Релевантность по ключевым словам
   let scored = pool.map((p) => ({ p, score: 0, matched: 0 }));
@@ -290,7 +349,7 @@ export function askAssistant(query, products, options = {}) {
     if (price.max != null || price.min != null) reply += " Попробуйте расширить бюджет.";
   }
 
-  return { reply: [reply, ...notes].join(" "), results, total, interpretation, suggestions };
+  return { reply: [reply, ...notes].join(" "), results, compareIds: [], total, interpretation, suggestions };
 }
 
 function plural(n, one, few, many) {
@@ -302,8 +361,8 @@ function plural(n, one, few, many) {
 }
 
 export const ASSISTANT_EXAMPLES = [
-  "Найди смартфон до 300 долларов",
-  "Недорогой рюкзак до 300 000 сум",
-  "Лучшие наушники со скидкой",
-  "Одежда от 100 до 200 тысяч",
+  "Подарок до 300 000 сум",
+  "Что взять со скидкой?",
+  "Топ по рейтингу",
+  "Сравни наушники и аккумулятор",
 ];

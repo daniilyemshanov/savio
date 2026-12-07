@@ -1,57 +1,105 @@
-/* SAVIO: чёрный фон, золото «шампанское», тонкие золотые линии. Tailwind CSS v4 */
+/* SAVIO: графитово-чёрная палитра (#0A0A0B, #121215, #1A1A1F) и золотой акцент #D9A64E. Tailwind CSS v4 */
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", "Inter", ui-sans-serif, sans-serif;
 
-  --color-brand: #c9a876;
-  --color-brand-hover: #e7cfa0;
-  --color-brand-soft: #141416;
+  --color-brand: #d9a64e;
+  --color-brand-hover: #f1dfae;
+  --color-brand-soft: #121215;
 
-  --color-ink: #0a0a0c;
-  --color-panel: #141416;
-  --color-panel-2: #1b1b1e;
-  --color-gold: #c9a876;
-  --color-gold-light: #e7cfa0;
+  --color-ink: #0a0a0b;
+  --color-panel: #121215;
+  --color-panel-2: #1a1a1f;
+  --color-gold: #d9a64e;
+  --color-gold-light: #f1dfae;
   --color-gold-dark: #9c7f4f;
   --color-sale: #dc2626;
 }
 
 @layer base {
-  html { color-scheme: dark; }
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
   body {
     @apply font-sans text-zinc-100 antialiased;
     background:
-      radial-gradient(1200px 600px at 85% -10%, rgba(201,168,118,.10), transparent 60%),
-      linear-gradient(180deg, #0a0a0c 0%, #111113 100%) fixed;
-    background-color: #0a0a0c;
+      radial-gradient(1200px 600px at 85% -10%, rgba(217, 166, 78, 0.11), transparent 60%),
+      radial-gradient(800px 500px at 10% 35%, rgba(217, 166, 78, 0.05), transparent 65%),
+      linear-gradient(180deg, #0a0a0b 0%, #121215 100%) fixed;
+    background-color: #0a0a0b;
   }
   h1, h2, h3 { @apply font-display; }
-  ::selection { background: #c9a876; color: #0a0a0c; }
+  ::selection { background: #d9a64e; color: #0a0a0b; }
 }
 
 @utility container-page { @apply mx-auto w-full max-w-6xl px-4; }
 
 /* Золотой градиент — как на кнопках баннеров */
 @utility btn-gold {
-  background-image: linear-gradient(100deg, #b8935c 0%, #f1dfae 50%, #c9a876 100%);
-  color: #0a0a0c;
+  background-image: linear-gradient(100deg, #b88a3c 0%, #f1dfae 50%, #d9a64e 100%);
+  color: #0a0a0b;
 }
 @utility text-gold-gradient {
-  background-image: linear-gradient(100deg, #e7cfa0, #c9a876 60%, #9c7f4f);
+  background-image: linear-gradient(100deg, #f1dfae, #d9a64e 60%, #9c7f4f);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary { @apply btn btn-gold hover:brightness-110; }
-@utility btn-outline { @apply btn border border-gold/50 text-gold hover:bg-gold/10; }
+@utility btn-outline { @apply btn border border-[#D9A64E]/50 text-[#D9A64E] hover:bg-[#D9A64E]/10; }
 @utility input {
-  @apply w-full rounded-lg border border-white/10 bg-panel px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-gold;
+  @apply w-full rounded-lg border border-white/10 bg-[#121215] px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-[#D9A64E];
 }
-@utility card { @apply rounded-2xl border border-white/10 bg-panel; }
-/* тонкая золотая рамка, как на баннерах */
-@utility frame-gold { border: 1px solid rgba(201,168,118,.45); }
+@utility card { @apply rounded-2xl border border-white/10 bg-[#121215]; }
+@utility frame-gold { border: 1px solid rgba(217, 166, 78, 0.42); }
+
+@keyframes savio-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes savio-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes savio-pulse-dot {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-savio-fade-up {
+  animation: savio-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-savio-pop {
+  animation: savio-pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.savio-typing-dot {
+  animation: savio-pulse-dot 1.2s infinite ease-in-out;
+}
