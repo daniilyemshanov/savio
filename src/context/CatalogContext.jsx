@@ -17,6 +17,7 @@ import {
   updateProductInSupabase,
 } from "../services/api.js";
 import { isSupabaseConfigured } from "../lib/supabase.js";
+import { useAuth } from "./AuthContext.jsx";
 
 // ===== Точка интеграции с кодом Team Lead =====
 // Оборачивать приложение в <CatalogProvider> НЕ обязательно: без него всё работает
@@ -81,6 +82,7 @@ export function CatalogProvider({
 }) {
   const fallbackFavorites = useDefaultFavorites();
   const { lang } = useLanguage();
+  const { isAdmin } = useAuth();
   const localizedFormatPrice = useCallback((v) => defaultFormatPrice(v, lang), [lang]);
 
   // ----- Источник и CRUD товаров -----
@@ -99,6 +101,7 @@ export function CatalogProvider({
 
   const addProduct = useCallback(
     async (data) => {
+      if (!isAdmin) return { error: "Forbidden: admin session required" };
       const list = rawRef.current;
       const item = sanitizeRawProduct(data, nextProductId(list));
       if (isSupabaseConfigured) {
@@ -112,13 +115,13 @@ export function CatalogProvider({
           return created;
         }
       }
-      commit([...list, item]);
-      return item;
+      return { error: "Supabase is not configured" };
     },
-    [commit]
+    [commit, isAdmin]
   );
   const updateProduct = useCallback(
     async (id, patch) => {
+      if (!isAdmin) return { error: "Forbidden: admin session required" };
       const list = rawRef.current;
       const current = list.find((p) => String(p.id) === String(id));
       if (!current) return null;
@@ -134,13 +137,13 @@ export function CatalogProvider({
           return updated;
         }
       }
-      commit(list.map((p) => (p === current ? item : p)));
-      return item;
+      return { error: "Supabase is not configured" };
     },
-    [commit]
+    [commit, isAdmin]
   );
   const deleteProduct = useCallback(
     async (id) => {
+      if (!isAdmin) return false;
       const list = rawRef.current;
       if (isSupabaseConfigured) {
         const { error } = await deleteProductInSupabase(id);
@@ -148,19 +151,21 @@ export function CatalogProvider({
           console.error("[SAVIO Supabase] Failed to delete product:", error);
           return false;
         }
+        const next = list.filter((p) => String(p.id) !== String(id));
+        if (next.length === list.length) return false;
+        commit(next);
+        return true;
       }
-      const next = list.filter((p) => String(p.id) !== String(id));
-      if (next.length === list.length) return false;
-      commit(next);
-      return true;
+      return false;
     },
-    [commit]
+    [commit, isAdmin]
   );
   const resetCatalog = useCallback(() => {
+    if (!isAdmin) return;
     rawRef.current = seed;
     setOverrides(null);
     saveCatalogOverrides(null);
-  }, [seed]);
+  }, [seed, isAdmin]);
 
   // Синхронизация между вкладками браузера
   useEffect(() => {

@@ -16,7 +16,7 @@ import { CompareProvider, useCompare } from "./context/CompareContext.jsx";
 import { CatalogProvider } from "./context/CatalogContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { LanguageProvider, useLanguage } from "./context/LanguageContext.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import CatalogPage from "./pages/CatalogPage.jsx";
 import FavoritesPage from "./pages/FavoritesPage.jsx";
 import ProductPage from "./pages/ProductPage.jsx";
@@ -59,13 +59,14 @@ const PAGE_TITLES = {
 function TitleManager() {
   const { pathname } = useLocation();
   const { t } = useLanguage();
+  const { isAdmin } = useAuth();
   useEffect(() => {
     if (pathname.startsWith("/product/")) return; // название товара ставит ProductPage
     const key = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-    const base = key.startsWith("/admin") ? "/admin" : key;
+    const base = key.startsWith("/admin") ? (isAdmin ? "/admin" : "/") : key;
     const name = t.pages[base] || PAGE_TITLES[base];
     document.title = name ? `${name} — SAVIO` : "SAVIO";
-  }, [pathname, t]);
+  }, [pathname, t, isAdmin]);
   return null;
 }
 

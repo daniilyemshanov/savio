@@ -1,53 +1,19 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import DashboardTab from "../components/AdminDashboardTab.jsx";
 import ProductsTab from "../components/AdminProductsTab.jsx";
 import SupportTab from "../components/AdminSupportTab.jsx";
 import AdminTeamTab from "../components/AdminTeamTab.jsx";
-import AuthCard from "../components/auth/AuthCard.jsx";
 import { TICKETS_KEY, normalizeStatus } from "../services/adminStorage.js";
 import { useStoredList } from "../hooks/useStoredList.js";
 import { useAuth } from "../context/AuthContext.jsx";
-import { OWNER_EMAIL } from "../lib/supabase.js";
 
 import styles from "./AdminPage.module.css";
 import { cx } from "../utils/cx.js";
 
-export default function AdminPage() {
+function AdminPanelContent({ user, isOwner }) {
   const [sp, setSp] = useSearchParams();
-  const { user, loading, isOwner, isAdmin } = useAuth();
   const tickets = useStoredList(TICKETS_KEY);
   const fresh = tickets.filter((t) => normalizeStatus(t.status) === "Новая").length;
-
-  if (loading) {
-    return (
-      <section className={cx(styles, "savio-surface rounded-3xl border border-white/10 p-10 text-center text-zinc-400")}>
-        Проверяем права доступа…
-      </section>
-    );
-  }
-
-  if (!user) {
-    return (
-      <section className={cx(styles, "py-4")}>
-        <AuthCard />
-      </section>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <section className={cx(styles, "savio-surface mx-auto max-w-lg rounded-3xl border border-red-500/30 p-8 text-center text-white")}>
-        <p className={cx(styles, "text-xs font-bold uppercase tracking-[0.2em] text-red-400")}>Доступ запрещён</p>
-        <h1 className={cx(styles, "mt-2 font-display text-2xl font-bold")}>Только для администраторов</h1>
-        <p className={cx(styles, "mt-3 text-sm text-zinc-400")}>
-          У вашей учётной записи нет прав доступа к этому разделу.
-        </p>
-        <Link to="/" className={cx(styles, "mt-6 inline-block rounded-full btn-gold savio-btn-cta-primary px-6 py-2.5 text-sm font-semibold")}>
-          На главную
-        </Link>
-      </section>
-    );
-  }
 
   const TABS = [
     { id: "dashboard", label: "Дашборд", Comp: DashboardTab },
@@ -91,4 +57,18 @@ export default function AdminPage() {
       </div>
     </section>
   );
+}
+
+export default function AdminPage() {
+  const { user, session, loading, isOwner, isAdmin } = useAuth();
+
+  if (loading) {
+    return null;
+  }
+
+  if (!session?.access_token || !user || !isAdmin) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <AdminPanelContent user={user} isOwner={isOwner} />;
 }

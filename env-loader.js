@@ -73,11 +73,12 @@ export function describeEnvFile(file) {
   return { size: buf.length, head, rows };
 }
 
+// Никогда не принимаем секреты с префиксом VITE_ (они попадают в клиентский бандл!)
 const ALIASES = {
-  TG_BOT_TOKEN: ["TG_BOT_TOKEN", "VITE_TG_BOT_TOKEN", "TELEGRAM_BOT_TOKEN", "TG_TOKEN", "BOT_TOKEN"],
-  TG_CHAT_ID: ["TG_CHAT_ID", "VITE_TG_CHAT_ID", "TELEGRAM_CHAT_ID", "CHAT_ID"],
-  GEMINI_API_KEY: ["GEMINI_API_KEY", "VITE_GEMINI_API_KEY", "GOOGLE_API_KEY"],
-  GROQ_API_KEY: ["GROQ_API_KEY", "VITE_GROQ_API_KEY"],
+  TG_BOT_TOKEN: ["TG_BOT_TOKEN", "TELEGRAM_BOT_TOKEN", "TG_TOKEN", "BOT_TOKEN"],
+  TG_CHAT_ID: ["TG_CHAT_ID", "TELEGRAM_CHAT_ID", "CHAT_ID"],
+  GEMINI_API_KEY: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+  GROQ_API_KEY: ["GROQ_API_KEY"],
 };
 
 // Возвращает { env, found: [файлы] } — env уже с каноническими именами

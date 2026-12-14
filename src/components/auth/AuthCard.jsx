@@ -30,7 +30,7 @@ const AUTH_I18N = {
     or: "или",
     googleBtn: "Продолжить через Google",
     googleLoading: "Подключаем Google…",
-    googleNote: "Демо-заглушка входа через Google аккаунт",
+    googleNote: "Вход через защищённый OAuth 2.0 (Supabase Auth)",
     confirmEmailNotice: "Проверьте почту: мы отправили ссылку для подтверждения аккаунта.",
     secretKeyWarning:
       "В .env указан секретный ключ Supabase (sb_secret_ / service_role). Замените VITE_SUPABASE_ANON_KEY на публичный anon / sb_publishable_ ключ (Settings → API в Supabase).",
@@ -66,7 +66,7 @@ const AUTH_I18N = {
     or: "yoki",
     googleBtn: "Google orqali davom etish",
     googleLoading: "Google ulanmoqda…",
-    googleNote: "Google akkaunt orqali kirish demo-namunasi",
+    googleNote: "Xavfsiz OAuth 2.0 orqali kirish (Supabase Auth)",
     confirmEmailNotice: "Pochtangizni tekshiring: tasdiqlash havolasi yuborildi.",
     secretKeyWarning:
       ".env da maxfiy Supabase kaliti (sb_secret_ / service_role) ko'rsatilgan. VITE_SUPABASE_ANON_KEY ni ochiq anon / sb_publishable_ kalitga almashtiring.",
@@ -102,7 +102,7 @@ const AUTH_I18N = {
     or: "or",
     googleBtn: "Continue with Google",
     googleLoading: "Connecting Google…",
-    googleNote: "Demo Google account sign-in stub",
+    googleNote: "Secure OAuth 2.0 sign-in via Supabase Auth",
     confirmEmailNotice: "Check your email for the confirmation link.",
     secretKeyWarning:
       "A secret Supabase key (sb_secret_ / service_role) was detected in VITE_SUPABASE_ANON_KEY. Replace it with the public anon / sb_publishable_ key from Supabase Settings → API.",
@@ -204,9 +204,14 @@ export default function AuthCard({ onSuccess }) {
   async function handleGoogle() {
     if (googleBusy) return;
     setGoogleBusy(true);
+    setFormError("");
     try {
       const res = await loginWithGoogle();
-      if (res.ok && !res.redirecting && onSuccess) onSuccess(res.user);
+      if (!res.ok) {
+        setFormError(res.message || t.errInvalid);
+        return;
+      }
+      if (!res.redirecting && onSuccess) onSuccess(res.user);
     } finally {
       setGoogleBusy(false);
     }

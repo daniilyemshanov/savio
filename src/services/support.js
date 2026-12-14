@@ -48,7 +48,7 @@ export async function telegramConfigured() {
 }
 
 // Общая отправка текста в Telegram. Возвращает { ok, error } — причина видна в консоли и на экране.
-export async function sendTelegramText(text) {
+export async function sendTelegramText(text, { type = "ticket", website = "" } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -56,11 +56,11 @@ export async function sendTelegramText(text) {
       method: "POST",
       signal: controller.signal,
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ type, text: String(text || "").slice(0, 2500), website }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok !== false) return { ok: true };
-    const error = data.description || `HTTP ${res.status}`;
+    const error = data.description || data.error || `HTTP ${res.status}`;
     console.warn("[SAVIO] Telegram отклонил сообщение:", error);
     return { ok: false, error };
   } catch (e) {
@@ -72,25 +72,50 @@ export async function sendTelegramText(text) {
   }
 }
 
-function sendToTelegram(ticket) {
+function sendToTelegram(ticket, website = "") {
   return sendTelegramText(
     `📩 Новая заявка SAVIO #${ticket.id}\n\n` +
       `👤 Имя: ${ticket.name}\n` +
       `📞 Контакт: ${ticket.contact}\n` +
       `🏷 Тема: ${ticket.topic}\n` +
       `🕒 ${new Date(ticket.createdAt).toLocaleString("ru-RU", { timeZone: "Asia/Tashkent" })}\n\n` +
-      `💬 ${ticket.message}`
+      `💬 ${ticket.message}`,
+    { type: "ticket", website }
   );
 }
 
+const TICKET_COOLDOWN_MS = 15_000;
+let lastTicketAt = 0;
+
+function cleanStr(val, maxLen) {
+  return String(val ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
 // Возвращает { ticket, telegram: "sent" | "failed" | "off", saved }
-export async function submitTicket({ name, contact, topic, message }) {
+export async function submitTicket({ name, contact, topic, message, website = "" }) {
+  if (String(website || "").trim()) {
+    return {
+      ticket: { id: makeId(), name: cleanStr(name, 80), createdAt: new Date().toISOString() },
+      telegram: "off",
+      telegramError: "",
+      saved: false,
+    };
+  }
+
+  const now = Date.now();
+  if (now - lastTicketAt < TICKET_COOLDOWN_MS) {
+    throw new Error("Подождите несколько секунд перед отправкой новой заявки.");
+  }
+
   const ticket = {
     id: makeId(),
-    name: name.trim(),
-    contact: contact.trim(),
-    topic,
-    message: message.trim(),
+    name: cleanStr(name, 80),
+    contact: cleanStr(contact, 80),
+    topic: cleanStr(topic, 60),
+    message: cleanStr(message, 1500),
     status: "Новая",
     createdAt: new Date().toISOString(),
   };
@@ -102,7 +127,8 @@ export async function submitTicket({ name, contact, topic, message }) {
       const { data: sess } = await supabase.auth.getUser();
       await supabase.from("support_tickets").insert({
         id: ticket.id,
-        user_email: sess?.user?.email || null,
+        user_id: sess?.user?.id || null,
+        user_email: sess?.user?.email ? sess.user.email.toLowerCase() : null,
         name: ticket.name,
         contact: ticket.contact,
         topic: ticket.topic,
@@ -114,10 +140,12 @@ export async function submitTicket({ name, contact, topic, message }) {
     }
   }
 
+  lastTicketAt = now;
+
   let telegram = "off";
   let telegramError = "";
   if (await telegramConfigured()) {
-    const r = await sendToTelegram(ticket);
+    const r = await sendToTelegram(ticket, website);
     telegram = r.ok ? "sent" : "failed";
     telegramError = r.error || "";
   } else {

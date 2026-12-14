@@ -190,19 +190,7 @@ export async function askSavioAI({ query, history = [], products = [], formatPri
 
   if (useAi && products.length > 0) {
     try {
-      const compactCatalog = JSON.stringify(buildCompactCatalog(products));
-      const systemPrompt =
-        `Ты — дружелюбный консультант маркетплейса SAVIO. ${langPrompt} Цены в сумах (1 USD ≈ 12600).\n` +
-        `Веди живой диалог с пользователем: обсуждай товары, объясняй плюсы и минусы, отвечай на уточняющие вопросы по истории переписки.\n` +
-        `Каталог товаров (JSON):\n${compactCatalog}\n\n` +
-        `Возвращай ответ СТРОГО в валидном JSON-формате без markdown-разметки:\n` +
-        `{"reply":"текст ответа","recommendedIds":["1"],"compareIds":[]}\n` +
-        `Правила:\n` +
-        `- В recommendedIds указывай id подходящих товаров (до 4 штук), или [] если это чисто разговорный ответ.\n` +
-        `- Если пользователь просит сравнить товары — сделай краткий аналитический вывод в reply и укажи 2–4 id в compareIds и recommendedIds.\n` +
-        `- reply — до 420 символов; используй только id из каталога.\n` +
-        `- Товары с inStock:false закончились: не рекомендуй их, предложи альтернативу.`;
-
+      const compactCatalog = buildCompactCatalog(products);
       const messages = buildMessages(history, query);
 
       const controller = new AbortController();
@@ -213,7 +201,7 @@ export async function askSavioAI({ query, history = [], products = [], formatPri
           method: "POST",
           signal: controller.signal,
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ system: systemPrompt, messages, maxTokens: 750 }),
+          body: JSON.stringify({ catalog: compactCatalog, lang, messages, maxTokens: 750 }),
         });
       } finally {
         clearTimeout(timeout);

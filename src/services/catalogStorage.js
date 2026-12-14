@@ -29,10 +29,19 @@ const toNum = (v, fallback = null) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
+const SAFE_IMAGE_RE = /^(?:https?:\/\/|\/|assets\/|products\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i;
+
+export function sanitizeImageUrl(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return "";
+  if (/^(?:javascript|vbscript):/i.test(s)) return "";
+  return SAFE_IMAGE_RE.test(s) ? s : "";
+}
+
 // Приводит данные формы к «сырому» формату products.json
 export function sanitizeRawProduct(input, id) {
   const specs = Array.isArray(input.specs)
-    ? Object.fromEntries(input.specs.filter((s) => s.label && s.value).map((s) => [s.label, s.value]))
+    ? Object.fromEntries(input.specs.filter((s) => s.label && s.value).map((s) => [String(s.label).slice(0, 80), String(s.value).slice(0, 200)]))
     : input.specs && typeof input.specs === "object"
       ? input.specs
       : {};
@@ -41,17 +50,17 @@ export function sanitizeRawProduct(input, id) {
   const rating = toNum(input.rating);
   return {
     id,
-    title: String(input.title ?? "").trim() || "Без названия",
-    category: String(input.category ?? "").trim() || "Другое",
+    title: String(input.title ?? "").trim().slice(0, 140) || "Без названия",
+    category: String(input.category ?? "").trim().slice(0, 60) || "Другое",
     price,
     oldPrice: oldPrice && oldPrice > price ? oldPrice : null,
     rating: rating == null ? null : Math.min(5, Math.max(0, rating)),
     reviews: toNum(input.reviews, 0),
     inStock: input.inStock !== false,
-    image: String(input.image ?? "").trim(),
-    description: String(input.description ?? "").trim(),
+    image: sanitizeImageUrl(input.image),
+    description: String(input.description ?? "").trim().slice(0, 2000),
     specs,
-    seller: String(input.seller ?? "").trim() || "SAVIO Store",
+    seller: String(input.seller ?? "").trim().slice(0, 80) || "SAVIO Store",
   };
 }
 

@@ -1,9 +1,27 @@
-// Vercel Serverless Function: POST /api/ai (keeps AI keys strictly server-side)
+// Vercel Serverless Function: POST /api/ai (keeps AI keys strictly server-side, prevents open relay)
+import {
+  buildSavioSystemPrompt,
+  checkRateLimit,
+  checkSameOrigin,
+  getClientIp,
+  sanitizeMessages,
+} from "./_security.js";
+
 const GEMINI_FALLBACKS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+  if (!checkSameOrigin(req)) {
+    return res.status(403).json({ error: "Forbidden origin" });
+  }
+
+  const ip = getClientIp(req);
+  const rl = checkRateLimit("ai", ip, 20, 10 * 60 * 1000);
+  if (!rl.ok) {
+    res.setHeader("Retry-After", String(rl.retryAfter));
+    return res.status(429).json({ error: "Too many requests" });
   }
 
   const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
@@ -12,16 +30,17 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: "AI not configured" });
   }
 
-  const system = typeof req.body?.system === "string" ? req.body.system.slice(0, 12000) : "";
-  const rawMsgs = Array.isArray(req.body?.messages) ? req.body.messages.slice(-8) : [];
-  const messages = rawMsgs
-    .filter((m) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
-
+  const messages = sanitizeMessages(req.body?.messages);
   if (!messages.length) {
     return res.status(400).json({ error: "No valid messages" });
   }
-  const maxTokens = Math.min(1000, Math.max(128, Number(req.body?.maxTokens) || 700));
+
+  // Server builds the system prompt; arbitrary client-supplied system prompts are ignored
+  const system = buildSavioSystemPrompt({
+    catalog: req.body?.catalog,
+    lang: req.body?.lang,
+  });
+  const maxTokens = Math.min(800, Math.max(128, Number(req.body?.maxTokens) || 700));
 
   if (geminiKey) {
     const model = (process.env.GEMINI_MODEL || GEMINI_FALLBACKS[0]).trim();
@@ -41,7 +60,7 @@ export default async function handler(req, res) {
         const data = await r.json().catch(() => ({}));
         if (r.ok) {
           const text = (data?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
-          if (text) return res.status(200).json({ text, model: m });
+          if (text) return res.status(200).json({ text });
         }
         if (r.status === 401 || r.status === 403) break;
       } catch {
@@ -67,7 +86,7 @@ export default async function handler(req, res) {
       });
       const data = await r.json().catch(() => ({}));
       const text = data?.choices?.[0]?.message?.content || "";
-      if (r.ok && text) return res.status(200).json({ text, model });
+      if (r.ok && text) return res.status(200).json({ text });
     } catch {
       // fall through
     }

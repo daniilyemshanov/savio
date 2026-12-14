@@ -29,18 +29,55 @@ function orderText(o) {
   );
 }
 
+const ORDER_COOLDOWN_MS = 15_000;
+let lastOrderAt = 0;
+
+function cleanStr(val, maxLen) {
+  return String(val ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
+
 // Возвращает { order, telegram: "sent" | "failed" | "off", saved }
-export async function placeOrder({ name, phone, address, comment, items, payment = PAYMENT_METHOD }) {
-  const subtotal = items.reduce((s, { product, qty }) => s + product.price * qty, 0);
+export async function placeOrder({ name, phone, address, comment, items, payment = PAYMENT_METHOD, website = "" }) {
+  // Honeypot trap for automated spam bots
+  if (String(website || "").trim()) {
+    return {
+      order: { id: makeId(), phone: cleanStr(phone, 25), total: 0, items: [], createdAt: new Date().toISOString() },
+      telegram: "off",
+      telegramError: "",
+      saved: false,
+    };
+  }
+
+  const now = Date.now();
+  if (now - lastOrderAt < ORDER_COOLDOWN_MS) {
+    throw new Error("Подождите несколько секунд перед повторным оформлением заказа.");
+  }
+
+  const safeItems = Array.isArray(items)
+    ? items
+        .slice(0, 50)
+        .filter((x) => x?.product && Number(x.product.price) >= 0 && Number(x.qty) > 0)
+        .map(({ product, qty }) => ({
+          id: product.id,
+          title: cleanStr(product.title, 140),
+          price: Math.max(0, Number(product.price) || 0),
+          qty: Math.min(99, Math.max(1, Math.round(Number(qty) || 1))),
+        }))
+    : [];
+
+  const subtotal = safeItems.reduce((s, item) => s + item.price * item.qty, 0);
   const total = subtotal;
   const order = {
     id: makeId(),
-    name: name.trim(),
-    phone: phone.trim(),
-    address: address.trim(),
-    comment: comment.trim(),
-    payment,
-    items: items.map(({ product, qty }) => ({ id: product.id, title: product.title, price: product.price, qty })),
+    name: cleanStr(name, 80),
+    phone: cleanStr(phone, 25),
+    address: cleanStr(address, 250),
+    comment: cleanStr(comment, 500),
+    payment: cleanStr(payment, 60) || PAYMENT_METHOD,
+    items: safeItems,
     subtotal,
     discount: 0,
     total,
@@ -60,7 +97,8 @@ export async function placeOrder({ name, phone, address, comment, items, payment
       const { data: sess } = await supabase.auth.getUser();
       await supabase.from("orders").insert({
         id: order.id,
-        user_email: sess?.user?.email || null,
+        user_id: sess?.user?.id || null,
+        user_email: sess?.user?.email ? sess.user.email.toLowerCase() : null,
         name: order.name,
         phone: order.phone,
         address: order.address,
@@ -77,10 +115,12 @@ export async function placeOrder({ name, phone, address, comment, items, payment
     }
   }
 
+  lastOrderAt = now;
+
   let telegram = "off";
   let telegramError = "";
   if (await telegramConfigured()) {
-    const r = await sendTelegramText(orderText(order));
+    const r = await sendTelegramText(orderText(order), { type: "order", website });
     telegram = r.ok ? "sent" : "failed";
     telegramError = r.error || "";
   } else {

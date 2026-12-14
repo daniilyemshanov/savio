@@ -106,9 +106,10 @@ function validate(f, pay, ci) {
 function Checkout({ items, pricing, onDone }) {
   const { lang } = useLanguage();
   const ci = CART_I18N[lang] || CART_I18N.ru;
-  const [f, setF] = useState({ name: "", phone: "+998 ", address: "", comment: "" });
+  const [f, setF] = useState({ name: "", phone: "+998 ", address: "", comment: "", website: "" });
   const [pay, setPay] = useState(PAY_CASH);
   const [errors, setErrors] = useState({});
+  const [submitErr, setSubmitErr] = useState("");
   const [sending, setSending] = useState(false);
   const set = (k) => (e) => {
     setF((x) => ({ ...x, [k]: e.target.value }));
@@ -126,8 +127,11 @@ function Checkout({ items, pricing, onDone }) {
       return;
     }
     setSending(true);
+    setSubmitErr("");
     try {
       onDone(await placeOrder({ ...f, items, payment: PAYMENT_METHOD }));
+    } catch (err) {
+      setSubmitErr(err?.message || "Не удалось оформить заказ.");
     } finally {
       setSending(false);
     }
@@ -137,9 +141,9 @@ function Checkout({ items, pricing, onDone }) {
     <div className={cx(styles, (props.wide ? "sm:col-span-2" : ""))}>
       <label htmlFor={`co-${k}`} className={cx(styles, "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-400")}>{label}</label>
       {props.area ? (
-        <textarea id={`co-${k}`} rows={2} value={f[k]} onChange={set(k)} placeholder={props.ph} aria-invalid={Boolean(errors[k])} className={cx(styles, (`${cls(k)} resize-y`))} />
+        <textarea id={`co-${k}`} rows={2} maxLength={props.maxLen || 500} value={f[k]} onChange={set(k)} placeholder={props.ph} aria-invalid={Boolean(errors[k])} className={cx(styles, (`${cls(k)} resize-y`))} />
       ) : (
-        <input id={`co-${k}`} value={f[k]} onChange={set(k)} placeholder={props.ph} autoComplete={props.ac} inputMode={props.mode} aria-invalid={Boolean(errors[k])} className={cx(styles, (cls(k)))} />
+        <input id={`co-${k}`} maxLength={props.maxLen || 250} value={f[k]} onChange={set(k)} placeholder={props.ph} autoComplete={props.ac} inputMode={props.mode} aria-invalid={Boolean(errors[k])} className={cx(styles, (cls(k)))} />
       )}
       {errors[k] && <p className={cx(styles, "mt-1 text-xs text-red-400")} role="alert">{errors[k]}</p>}
     </div>
@@ -182,6 +186,17 @@ function Checkout({ items, pricing, onDone }) {
         })}
       </div>
 
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        value={f.website}
+        onChange={set("website")}
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+      />
+      {submitErr && <p role="alert" className={cx(styles, "mt-3 text-xs text-red-400")}>{submitErr}</p>}
       <button type="submit" disabled={sending} className={cx(styles, "btn-primary savio-btn-cta-primary mt-5 w-full sm:w-auto sm:px-10")}>
         {sending ? ci.sending : `${ci.confirm} · ${formatPrice(pricing.total)}`}
       </button>

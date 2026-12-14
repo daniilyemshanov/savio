@@ -2,6 +2,14 @@
 // и не попадают в браузер. Эндпоинты: GET /api/status, POST /api/tg, POST /api/ai
 // .env читается заново на каждый запрос — перезапускать сервер после правки не нужно.
 import { readEnv } from "./env-loader.js";
+import {
+  buildSavioSystemPrompt,
+  checkRateLimit,
+  checkSameOrigin,
+  getClientIp,
+  sanitizeMessages,
+  validateTelegramPayload,
+} from "./api/_security.js";
 
 // Бесплатные модели Gemini (актуально на конец 2026). Если первая недоступна или упёрлась в лимит —
 // автоматически пробуем следующую. Свою модель можно задать в .env: GEMINI_MODEL=...
@@ -139,32 +147,53 @@ export default function savioProxy() {
     const ai = pickProvider(env);
 
     if (url === "/api/status" && req.method === "GET") {
-      return send(res, 200, { telegram: Boolean(tgToken && tgChat), ai: Boolean(ai), provider: ai?.name || null, model: ai?.model || "" });
+      return send(res, 200, { telegram: Boolean(tgToken && tgChat), ai: Boolean(ai) });
     }
     if (req.method !== "POST") return send(res, 405, { error: "method not allowed" });
+    if (!checkSameOrigin(req)) return send(res, 403, { error: "forbidden origin" });
 
     try {
       const body = JSON.parse((await readBody(req)) || "{}");
+      const ip = getClientIp(req);
       if (url === "/api/tg") {
-        if (!tgToken || !tgChat) return send(res, 503, { ok: false, description: "TG_BOT_TOKEN / TG_CHAT_ID не заданы в .env" });
-        const { code, body: out } = await sendTelegram(tgToken, tgChat, body.text);
+        const rl = checkRateLimit("tg", ip, 5, 10 * 60 * 1000);
+        if (!rl.ok) {
+          res.setHeader("Retry-After", String(rl.retryAfter));
+          return send(res, 429, { ok: false, error: "Too many requests" });
+        }
+        if (!tgToken || !tgChat) return send(res, 503, { ok: false, description: "Telegram не настроен" });
+        const check = validateTelegramPayload(body);
+        if (!check.ok) return send(res, check.status, { ok: false, error: check.error });
+        const { code, body: out } = await sendTelegram(tgToken, tgChat, check.text);
         return send(res, code, out);
       }
       if (url === "/api/ai") {
-        if (!ai) return send(res, 503, { error: "Не задан GEMINI_API_KEY или GROQ_API_KEY в .env" });
+        const rl = checkRateLimit("ai", ip, 20, 10 * 60 * 1000);
+        if (!rl.ok) {
+          res.setHeader("Retry-After", String(rl.retryAfter));
+          return send(res, 429, { error: "Too many requests" });
+        }
+        if (!ai) return send(res, 503, { error: "AI не настроен" });
+        const messages = sanitizeMessages(body.messages);
+        if (!messages.length) return send(res, 400, { error: "No valid messages" });
         const input = {
-          system: String(body.system || ""),
-          messages: Array.isArray(body.messages) ? body.messages : [],
-          maxTokens: Math.min(Number(body.maxTokens) || 600, 1500),
+          system: buildSavioSystemPrompt({ catalog: body.catalog, lang: body.lang }),
+          messages,
+          maxTokens: Math.min(800, Math.max(128, Number(body.maxTokens) || 600)),
         };
-        const out = ai.name === "gemini" ? await askGemini(ai, input) : await askGroq(ai, input);
-        if (out.status !== 200) return send(res, out.status === 429 ? 429 : 502, { error: out.error });
-        return send(res, 200, { text: out.text, provider: ai.name, model: out.model || ai.model });
+        let out = ai.name === "gemini" ? await askGemini(ai, input) : await askGroq(ai, input);
+        if (out.status !== 200 && ai.name === "gemini" && (env.GROQ_API_KEY || "").trim()) {
+          out = await askGroq(
+            { key: env.GROQ_API_KEY.trim(), model: (env.GROQ_MODEL || GROQ_DEFAULT_MODEL).trim() },
+            input
+          );
+        }
+        if (out.status !== 200) return send(res, out.status === 429 ? 429 : 502, { error: "AI service unavailable" });
+        return send(res, 200, { text: out.text });
       }
       return send(res, 404, { error: "not found" });
-    } catch (e) {
-      const msg = String(e?.message || e);
-      return send(res, 502, { ok: false, description: msg, error: msg });
+    } catch {
+      return send(res, 400, { ok: false, error: "Invalid request" });
     }
   };
 

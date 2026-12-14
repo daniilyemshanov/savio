@@ -598,6 +598,7 @@ export default function ProductPage({ productId }) {
                     </div>
                     <textarea
                       rows={3}
+                      maxLength={1000}
                       value={revText}
                       onChange={(e) => { setRevText(e.target.value); setRevErr(""); }}
                       placeholder={pt.reviewPh}

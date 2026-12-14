@@ -1,5 +1,6 @@
 -- ============================================================
--- SAVIO Marketplace — Supabase Schema, RLS Policies & Seed
+-- SAVIO Marketplace — Supabase Schema, Strict RLS Policies, Storage & Seed
+-- Project: xdvfpogpmergmpksyyrb
 -- Owner: daniilemsanov004@gmail.com
 -- ============================================================
 
@@ -19,6 +20,7 @@ create or replace function public.current_user_email()
 returns text
 language sql
 stable
+set search_path = public, auth
 as $$
   select lower(coalesce(auth.jwt() ->> 'email', ''));
 $$;
@@ -28,8 +30,10 @@ returns boolean
 language sql
 stable
 security definer
+set search_path = public, auth
 as $$
-  select public.current_user_email() = 'daniilemsanov004@gmail.com';
+  select auth.uid() is not null
+    and public.current_user_email() = 'daniilemsanov004@gmail.com';
 $$;
 
 create or replace function public.is_savio_admin()
@@ -37,24 +41,38 @@ returns boolean
 language sql
 stable
 security definer
+set search_path = public, auth
 as $$
-  select public.is_savio_owner()
+  select auth.uid() is not null and (
+    public.is_savio_owner()
     or exists (
       select 1 from public.app_admins a
       where lower(a.email) = public.current_user_email()
-    );
+        and a.role in ('owner', 'admin')
+    )
+  );
 $$;
 
 alter table public.app_admins enable row level security;
 
 drop policy if exists "Admins readable by signed-in users" on public.app_admins;
-create policy "Admins readable by signed-in users"
+drop policy if exists "Admins readable by self or admin" on public.app_admins;
+create policy "Admins readable by self or admin"
   on public.app_admins for select
-  using (auth.uid() is not null);
+  using (
+    public.is_savio_admin()
+    or (auth.uid() is not null and lower(email) = public.current_user_email())
+  );
 
 drop policy if exists "Only owner can appoint admins" on public.app_admins;
 create policy "Only owner can appoint admins"
   on public.app_admins for insert
+  with check (public.is_savio_owner());
+
+drop policy if exists "Only owner can update admins" on public.app_admins;
+create policy "Only owner can update admins"
+  on public.app_admins for update
+  using (public.is_savio_owner())
   with check (public.is_savio_owner());
 
 drop policy if exists "Only owner can remove non-owner admins" on public.app_admins;
@@ -87,33 +105,37 @@ alter table public.products enable row level security;
 drop policy if exists "Public read products" on public.products;
 create policy "Public read products"
   on public.products for select
+  to anon, authenticated
   using (true);
 
 drop policy if exists "Admins insert products" on public.products;
 create policy "Admins insert products"
   on public.products for insert
+  to authenticated
   with check (public.is_savio_admin());
 
 drop policy if exists "Admins update products" on public.products;
 create policy "Admins update products"
   on public.products for update
+  to authenticated
   using (public.is_savio_admin())
   with check (public.is_savio_admin());
 
 drop policy if exists "Admins delete products" on public.products;
 create policy "Admins delete products"
   on public.products for delete
+  to authenticated
   using (public.is_savio_admin());
 
 -- 3. Real Product Reviews
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
   product_id bigint not null references public.products(id) on delete cascade,
-  user_id uuid,
+  user_id uuid not null references auth.users(id) on delete cascade,
   user_email text,
   author text not null,
   rating integer not null check (rating between 1 and 5),
-  comment text not null,
+  comment text not null check (char_length(trim(comment)) between 5 and 1000),
   created_at timestamptz not null default now()
 );
 
@@ -123,21 +145,36 @@ alter table public.reviews enable row level security;
 drop policy if exists "Public read reviews" on public.reviews;
 create policy "Public read reviews"
   on public.reviews for select
+  to anon, authenticated
   using (true);
 
 drop policy if exists "Authenticated users can write reviews" on public.reviews;
 create policy "Authenticated users can write reviews"
   on public.reviews for insert
-  with check (auth.uid() is not null);
+  to authenticated
+  with check (
+    auth.uid() is not null
+    and user_id = auth.uid()
+    and char_length(trim(comment)) between 5 and 1000
+  );
+
+drop policy if exists "Author or admin can update reviews" on public.reviews;
+create policy "Author or admin can update reviews"
+  on public.reviews for update
+  to authenticated
+  using (auth.uid() = user_id or public.is_savio_admin())
+  with check (auth.uid() = user_id or public.is_savio_admin());
 
 drop policy if exists "Author or admin can delete reviews" on public.reviews;
 create policy "Author or admin can delete reviews"
   on public.reviews for delete
+  to authenticated
   using (auth.uid() = user_id or public.is_savio_admin());
 
 -- 4. Orders
 create table if not exists public.orders (
   id text primary key,
+  user_id uuid references auth.users(id) on delete set null,
   user_email text,
   name text not null,
   phone text not null,
@@ -145,33 +182,57 @@ create table if not exists public.orders (
   comment text default '',
   payment text not null default 'Наличными при получении',
   items jsonb not null default '[]'::jsonb,
-  subtotal numeric not null default 0,
-  discount numeric not null default 0,
-  total numeric not null default 0,
+  subtotal numeric not null default 0 check (subtotal >= 0),
+  discount numeric not null default 0 check (discount >= 0),
+  total numeric not null default 0 check (total >= 0),
   status text not null default 'Новый',
   created_at timestamptz not null default now()
 );
 
+alter table public.orders add column if not exists user_id uuid references auth.users(id) on delete set null;
 alter table public.orders enable row level security;
 
 drop policy if exists "Anyone can create order" on public.orders;
 create policy "Anyone can create order"
   on public.orders for insert
-  with check (true);
+  to anon, authenticated
+  with check (
+    (auth.uid() is null and user_id is null)
+    or (auth.uid() is not null and (user_id is null or user_id = auth.uid()))
+  );
 
 drop policy if exists "Users read own orders or admins read all" on public.orders;
 create policy "Users read own orders or admins read all"
   on public.orders for select
-  using (public.is_savio_admin() or lower(coalesce(user_email, '')) = public.current_user_email());
+  to authenticated
+  using (
+    public.is_savio_admin()
+    or (
+      auth.uid() is not null
+      and (
+        user_id = auth.uid()
+        or (user_id is null and user_email is not null and lower(user_email) = public.current_user_email())
+      )
+    )
+  );
 
 drop policy if exists "Admins update orders" on public.orders;
 create policy "Admins update orders"
   on public.orders for update
+  to authenticated
+  using (public.is_savio_admin())
+  with check (public.is_savio_admin());
+
+drop policy if exists "Admins delete orders" on public.orders;
+create policy "Admins delete orders"
+  on public.orders for delete
+  to authenticated
   using (public.is_savio_admin());
 
 -- 5. Support Tickets
 create table if not exists public.support_tickets (
   id text primary key,
+  user_id uuid references auth.users(id) on delete set null,
   user_email text,
   name text not null,
   contact text not null,
@@ -181,29 +242,132 @@ create table if not exists public.support_tickets (
   created_at timestamptz not null default now()
 );
 
+alter table public.support_tickets add column if not exists user_id uuid references auth.users(id) on delete set null;
 alter table public.support_tickets enable row level security;
 
 drop policy if exists "Anyone can create ticket" on public.support_tickets;
 create policy "Anyone can create ticket"
   on public.support_tickets for insert
-  with check (true);
+  to anon, authenticated
+  with check (
+    (auth.uid() is null and user_id is null)
+    or (auth.uid() is not null and (user_id is null or user_id = auth.uid()))
+  );
 
 drop policy if exists "Users read own tickets or admins read all" on public.support_tickets;
 create policy "Users read own tickets or admins read all"
   on public.support_tickets for select
-  using (public.is_savio_admin() or lower(coalesce(user_email, '')) = public.current_user_email());
+  to authenticated
+  using (
+    public.is_savio_admin()
+    or (
+      auth.uid() is not null
+      and (
+        user_id = auth.uid()
+        or (user_id is null and user_email is not null and lower(user_email) = public.current_user_email())
+      )
+    )
+  );
 
 drop policy if exists "Admins update tickets" on public.support_tickets;
 create policy "Admins update tickets"
   on public.support_tickets for update
-  using (public.is_savio_admin());
+  to authenticated
+  using (public.is_savio_admin())
+  with check (public.is_savio_admin());
 
 drop policy if exists "Owner or admin delete tickets" on public.support_tickets;
 create policy "Owner or admin delete tickets"
   on public.support_tickets for delete
-  using (public.is_savio_admin() or lower(coalesce(user_email, '')) = public.current_user_email());
+  to authenticated
+  using (
+    public.is_savio_admin()
+    or (auth.uid() is not null and user_id = auth.uid())
+  );
 
--- 6. Seed 18 SAVIO Products
+-- 6. User Profiles & Carts (strict per-user isolation + admin access)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  full_name text default '',
+  phone text default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "Users read own profile or admin" on public.profiles;
+create policy "Users read own profile or admin"
+  on public.profiles for select
+  to authenticated
+  using (auth.uid() = id or public.is_savio_admin());
+
+drop policy if exists "Users insert own profile" on public.profiles;
+create policy "Users insert own profile"
+  on public.profiles for insert
+  to authenticated
+  with check (auth.uid() = id or public.is_savio_admin());
+
+drop policy if exists "Users update own profile or admin" on public.profiles;
+create policy "Users update own profile or admin"
+  on public.profiles for update
+  to authenticated
+  using (auth.uid() = id or public.is_savio_admin())
+  with check (auth.uid() = id or public.is_savio_admin());
+
+drop policy if exists "Admins delete profiles" on public.profiles;
+create policy "Admins delete profiles"
+  on public.profiles for delete
+  to authenticated
+  using (public.is_savio_admin());
+
+create table if not exists public.carts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  items jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.carts enable row level security;
+
+drop policy if exists "Users manage own cart or admin" on public.carts;
+create policy "Users manage own cart or admin"
+  on public.carts for all
+  to authenticated
+  using (auth.uid() = user_id or public.is_savio_admin())
+  with check (auth.uid() = user_id or public.is_savio_admin());
+
+-- 7. Supabase Storage — Product Images (public read, admin-only write/delete)
+insert into storage.buckets (id, name, public)
+values ('products', 'products', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public read product images" on storage.objects;
+create policy "Public read product images"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'products');
+
+drop policy if exists "Admins upload product images" on storage.objects;
+create policy "Admins upload product images"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'products' and public.is_savio_admin());
+
+drop policy if exists "Admins update product images" on storage.objects;
+create policy "Admins update product images"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'products' and public.is_savio_admin())
+  with check (bucket_id = 'products' and public.is_savio_admin());
+
+drop policy if exists "Admins delete product images" on storage.objects;
+create policy "Admins delete product images"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'products' and public.is_savio_admin());
+
+-- 8. Seed 18 SAVIO Products
 
 insert into public.products (id, title, category, price, old_price, rating, reviews_count, in_stock, image, images, description, specs, seller, stock) values (1, 'Беспроводные наушники', 'Электроника', 349000, 429000, 4.7, 124, true, 'assets/images/headphones.webp', '["assets/images/headphones.webp"]'::jsonb, 'Полноразмерные беспроводные наушники SAVIO Studio с активным шумоподавлением до 38 дБ, мягкими амбушюрами с эффектом памяти и до 36 часов автономной работы. Чистый сбалансированный звук для работы, перелётов и музыки.', '{"Подключение": "Bluetooth 5.3 + AUX 3.5 мм", "Автономность": "До 36 часов (ANC вкл. 26 ч)", "Зарядка": "USB-C, быстрая зарядка 10 мин = 4 ч", "Шумоподавление": "Активное гибридное (ANC)", "Вес": "245 г", "Гарантия": "12 месяцев"}'::jsonb, 'SAVIO Store', NULL) on conflict (id) do update set title=excluded.title, category=excluded.category, price=excluded.price, old_price=excluded.old_price, rating=excluded.rating, reviews_count=excluded.reviews_count, in_stock=excluded.in_stock, image=excluded.image, images=excluded.images, description=excluded.description, specs=excluded.specs, seller=excluded.seller, stock=excluded.stock;
 insert into public.products (id, title, category, price, old_price, rating, reviews_count, in_stock, image, images, description, specs, seller, stock) values (2, 'Портативный аккумулятор 10 000 мА·ч', 'Электроника', 219000, NULL, 4.5, 89, true, 'assets/images/powerbank.webp', '["assets/images/powerbank.webp"]'::jsonb, 'Компактный внешний аккумулятор в матовом алюминиевом корпусе с поддержкой Power Delivery 22.5 Вт. Одновременная зарядка двух устройств, точный LED-индикатор заряда и многоуровневая защита от перегрева.', '{"Ёмкость": "10 000 мА·ч (37 Вт·ч)", "Мощность": "22.5 Вт (PD 3.0 / QC 3.0)", "Порты": "1× USB-C (вход/выход), 1× USB-A", "Материал корпуса": "Анодированный алюминий", "Вес": "195 г", "Гарантия": "12 месяцев"}'::jsonb, 'SAVIO Store', NULL) on conflict (id) do update set title=excluded.title, category=excluded.category, price=excluded.price, old_price=excluded.old_price, rating=excluded.rating, reviews_count=excluded.reviews_count, in_stock=excluded.in_stock, image=excluded.image, images=excluded.images, description=excluded.description, specs=excluded.specs, seller=excluded.seller, stock=excluded.stock;

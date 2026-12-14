@@ -211,8 +211,9 @@ function Field({ label, error, children, htmlFor }) {
 }
 
 function ContactForm({ s }) {
-  const [form, setForm] = useState({ name: "", contact: "", topic: s.topics[0], message: "" });
+  const [form, setForm] = useState({ name: "", contact: "", topic: s.topics[0], message: "", website: "" });
   const [errors, setErrors] = useState({});
+  const [submitErr, setSubmitErr] = useState("");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -240,9 +241,12 @@ function ContactForm({ s }) {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSending(true);
+    setSubmitErr("");
     try {
       setResult(await submitTicket(form));
-      setForm({ name: "", contact: "", topic: s.topics[0], message: "" });
+      setForm({ name: "", contact: "", topic: s.topics[0], message: "", website: "" });
+    } catch (err) {
+      setSubmitErr(err?.message || "Не удалось отправить заявку.");
     } finally {
       setSending(false);
     }
@@ -280,10 +284,10 @@ function ContactForm({ s }) {
     <form onSubmit={onSubmit} noValidate className={cx(styles, "savio-surface space-y-4 rounded-3xl border border-white/10 bg-[#121215] p-5 sm:p-7")}>
       <div className={cx(styles, "grid gap-4 sm:grid-cols-2")}>
         <Field label={s.nameLabel} error={errors.name} htmlFor="sup-name">
-          <input id="sup-name" value={form.name} onChange={set("name")} autoComplete="name" placeholder={s.namePh} className={cx(styles, (cls("name")))} />
+          <input id="sup-name" maxLength={80} value={form.name} onChange={set("name")} autoComplete="name" placeholder={s.namePh} className={cx(styles, (cls("name")))} />
         </Field>
         <Field label={s.contactLabel} error={errors.contact} htmlFor="sup-contact">
-          <input id="sup-contact" value={form.contact} onChange={set("contact")} placeholder="@username / +998 90 123 45 67" className={cx(styles, (cls("contact")))} />
+          <input id="sup-contact" maxLength={80} value={form.contact} onChange={set("contact")} placeholder="@username / +998 90 123 45 67" className={cx(styles, (cls("contact")))} />
         </Field>
       </div>
       <Field label={s.topicLabel} htmlFor="sup-topic">
@@ -292,8 +296,19 @@ function ContactForm({ s }) {
         </select>
       </Field>
       <Field label={s.msgLabel} error={errors.message} htmlFor="sup-message">
-        <textarea id="sup-message" rows={5} value={form.message} onChange={set("message")} placeholder={s.msgPh} className={cx(styles, (`${cls("message")} resize-y`))} />
+        <textarea id="sup-message" rows={5} maxLength={1500} value={form.message} onChange={set("message")} placeholder={s.msgPh} className={cx(styles, (`${cls("message")} resize-y`))} />
       </Field>
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        value={form.website}
+        onChange={set("website")}
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+      />
+      {submitErr && <p role="alert" className={cx(styles, "text-xs text-red-400")}>{submitErr}</p>}
       <button type="submit" disabled={sending} className={cx(styles, "btn-primary savio-btn-cta-primary w-full")}>
         <SendIcon className={cx(styles, "h-4 w-4")} />
         {sending ? s.sendingBtn : s.sendBtn}
