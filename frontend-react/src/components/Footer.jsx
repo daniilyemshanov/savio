@@ -16,7 +16,7 @@ export default function Footer() {
           <Link to="/favorites" className="transition hover:text-[#D9A64E]">Избранное</Link>
           <Link to="/cart" className="transition hover:text-[#D9A64E]">Корзина</Link>
         </nav>
-        <span>© 2026 {CONFIG.STORE_NAME}</span>
+        <span>© {new Date().getFullYear()} {CONFIG.STORE_NAME}</span>
       </div>
     </footer>
   );

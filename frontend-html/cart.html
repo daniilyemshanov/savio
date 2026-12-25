@@ -28,7 +28,9 @@
   </main>
 
   <footer class="border-t border-zinc-200 py-8 text-center text-sm text-zinc-500">
-    <div class="container-page">© 2026 SAVIO</div>
+    <div class="container-page">© <span id="year"></span> SAVIO</div>
   </footer>
+
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </body>
 </html>
