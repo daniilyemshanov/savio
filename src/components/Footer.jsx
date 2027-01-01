@@ -73,6 +73,17 @@ export default function Footer() {
       <div className={cx(styles, "border-t border-white/5")}>
         <div className={cx(styles, "container-page flex flex-wrap items-center justify-between gap-2 py-5 text-xs text-zinc-600")} style={{ paddingRight: "6.5rem" }}>
           <span>© {new Date().getFullYear()} {CONFIG.STORE_NAME}. {t.footer.copyright}</span>
+          <span className={styles.devCredit}>
+            <span className={styles.devLabel}>{t.footer.devLabel}</span>
+            <a
+              href="https://yemshanov.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.devLink}
+            >
+              yemshanov.dev
+            </a>
+          </span>
           <span>{t.footer.location}</span>
         </div>
       </div>

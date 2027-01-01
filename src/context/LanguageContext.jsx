@@ -264,6 +264,7 @@ const TRANSLATIONS = {
       adminPanel: "Админ-панель",
       copyright: "Все права защищены.",
       location: "Ташкент · Узбекистан",
+      devLabel: "Разработка:",
     },
   },
   uz: {
@@ -521,6 +522,7 @@ const TRANSLATIONS = {
       adminPanel: "Admin-panel",
       copyright: "Barcha huquqlar himoyalangan.",
       location: "Toshkent · O'zbekiston",
+      devLabel: "Ishlab chiqish:",
     },
   },
   en: {
@@ -778,6 +780,7 @@ const TRANSLATIONS = {
       adminPanel: "Admin Panel",
       copyright: "All rights reserved.",
       location: "Tashkent · Uzbekistan",
+      devLabel: "Developed by:",
     },
   },
 };

@@ -184,3 +184,56 @@
 .pb-24 {
   padding-bottom: calc(var(--spacing) * 24);
 }
+
+.devCredit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.devLabel {
+  color: var(--savio-text-muted);
+  font-weight: 400;
+}
+
+.devLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--savio-gold);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.devLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--savio-gold), var(--savio-gold-vibrant));
+  transition: width 0.25s ease;
+}
+
+.devLink:hover {
+  color: var(--savio-gold-vibrant);
+  text-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+}
+
+.devLink:hover::after {
+  width: 100%;
+}
+
+.devLink:focus-visible {
+  outline: 2px solid var(--savio-gold);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+:global([data-theme="light"]) .devLink:hover {
+  color: #9A7418;
+  text-shadow: none;
+}
